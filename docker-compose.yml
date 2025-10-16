@@ -1,0 +1,49 @@
+version: "3.9"
+
+services:
+  # Servicio PHP principal (usa el Dockerfile dentro de acacia/docker/app)
+  php:
+    build:
+      context: ./apps/proyecto-acacia-master/acacia/docker/app
+    container_name: acacia_php
+    ports:
+      - "8081:80"
+    volumes:
+      - ./apps/proyecto-acacia-master/acacia:/var/www/html
+    depends_on:
+      - db
+
+  # Base de datos
+  db:
+    image: mariadb:11
+    container_name: acacia_db
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: acacia
+      MYSQL_USER: acacia
+      MYSQL_PASSWORD: acacia
+    volumes:
+      - db_data:/var/lib/mysql
+
+  # Backend Node.js
+  backend:
+    build: ./apps/backend-juego-acacia-main
+    container_name: acacia_backend
+    ports:
+      - "3001:3001"
+    volumes:
+      - ./apps/backend-juego-acacia-main:/app
+    environment:
+      NODE_ENV: production
+
+  # Frontend React
+  frontend:
+    build: ./apps/AcaciaProyecto-main
+    container_name: acacia_frontend
+    ports:
+      - "3000:80"
+    depends_on:
+      - backend
+
+volumes:
+  db_data:
